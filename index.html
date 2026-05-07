@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Distributed Pi calculator</title>
+    <style>
+        body { font-family: Tahoma, sans-serif; background: #020024; color: white; text-align: center; }
+        .container { background: whitesmoke; color: black; width: 60%; margin: 50px auto; padding: 20px; border-radius: 15px; }
+        button { padding: 10px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Distributed Pi Calculator</h1>
+        <p>Estimate Pi with <input id="terms" type="text" value="1000000"> terms.</p>
+        <button onclick="calculatePi();">Calculate!</button>
+        <!-- EXP4: resultado incluye valor de pi y tiempo en ms -->
+        <p id="result"></p>
+        <hr>
+        <p>Led status: <span id="led">--led--</span></p>
+        <button onclick="updateLed(1)">On</button>
+        <button onclick="updateLed(0)">Off</button>
+        <p>RP2040 Temp: <span id="temp">--temp--</span>°C</p>
+    </div>
+    <script>
+        function calculatePi() {
+            let n = document.getElementById("terms").value;
+            fetch('/pi?n=' + n).then(r => r.text()).then(t => {
+                document.getElementById("result").innerText = "Result: " + t;
+            });
+        }
+        function updateLed(on) {
+            fetch('/led?on=' + on).then(r => r.text()).then(t => {
+                document.getElementById("led").innerText = t;
+            });
+        }
+        function updateTemp() {
+            fetch('/temp').then(r => r.text()).then(t => {
+                document.getElementById("temp").innerText = t;
+            });
+        }
+        setInterval(updateTemp, 2000);
+    </script>
+</body>
+</html>
